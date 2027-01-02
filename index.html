@@ -30,6 +30,7 @@
   .update-desc {
     font-size: 15px; color: #1e293b; font-weight: 600; line-height: 1.5;
     margin-top: 4px; padding: 10px 12px; background: #f0f5fa; border-radius: 10px;
+    padding-left: 28px;
   }
   h2 { font-size: 15px; color: #475569; margin: 24px 0 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -47,6 +48,7 @@
 
     <div class="card">
       <a class="download-btn" href="latest.apk" download>⬇ 최신 버전 설치하기 (.apk)</a>
+      <div id="latest"></div>
     </div>
 
     <h2>지난 빌드</h2>
@@ -63,6 +65,17 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
       }[c]));
     }
+
+    // 지금 받는 개발 앱의 번호 · 시각과 지난번 앱 뒤로 바뀐 것 — 빌드할 때 CI가 dev-latest.json에 적는다 //
+    fetch('dev-latest.json?_=' + Date.now())
+      .then(r => r.json())
+      .then(d => {
+        const list = [d.message, ...(d.changes || [])].filter(Boolean);
+        document.getElementById('latest').innerHTML =
+          `<div class="update-label">이번 업데이트</div><div class="ver-line">#${esc(d.build)} · ${esc(new Date(d.builtAt).toLocaleString('ko-KR'))}</div>` +
+          (list.length ? `<ul class="update-desc">${list.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
+      })
+      .catch(() => { document.getElementById('latest').textContent = '업데이트 설명을 불러오지 못했어요.'; });
 
     fetch('builds.json?_=' + Date.now())
       .then(r => r.json())
